@@ -1,3 +1,5 @@
+import datetime
+import locale
 import sys
 from tkinter import filedialog
 
@@ -147,6 +149,60 @@ def test_report_has_figures_and_polygon_table(export, tmp_path):
     text = _text(target)
     for expected in ("Polygon Data", "P1", "38.100000", "54.600000", "1.20"):
         assert expected in text
+
+
+def _font_names(pdf_file):
+    """Names of the fonts used by all pages of a PDF (without the subset prefix, eg. "ABCDEF+")."""
+    names = set()
+    for page in PdfReader(pdf_file).pages:
+        for font in page["/Resources"]["/Font"].values():
+            names.add(str(font.get_object()["/BaseFont"]).lstrip("/").split("+")[-1])
+    return names
+
+
+def test_greek_text_is_written_with_an_embedded_font(export):
+    """
+    Steps:
+    1. Enter a Greek site name ("Χώρος Δοκιμής").
+    2. Export the PDF report.
+
+    Expected result:
+    - The report contains the Greek text (not boxes).
+    - All text uses the embedded Liberation Sans fonts and none of the standard Helvetica fonts.
+    """
+    export.inp_vars["val_0_00"].tk_var.set("Χώρος Δοκιμής")
+
+    target, errors = export()
+
+    assert errors == []
+    assert "Χώρος Δοκιμής" in _text(target)
+    assert _font_names(target) == {"LiberationSans", "LiberationSans-Bold"}
+
+
+def test_report_date_is_numeric(export):
+    """
+    Steps:
+    1. Set the date language to Greek, if it is installed.
+    2. Export the PDF report.
+
+    Expected result:
+    - The title page shows today's date as dd-mm-yyyy, which does not depend on the system language.
+    """
+    old_locale = locale.setlocale(locale.LC_TIME)
+    for name in ("el_GR.UTF-8", "Greek_Greece"):  # Linux, Windows
+        try:
+            locale.setlocale(locale.LC_TIME, name)
+            break
+        except locale.Error:
+            continue
+    try:
+        target, errors = export()
+    finally:
+        locale.setlocale(locale.LC_TIME, old_locale)
+
+    assert errors == []
+    title_page = [line.strip() for line in PdfReader(target).pages[0].extract_text().splitlines()]
+    assert datetime.date.today().strftime("%d-%m-%Y") in title_page
 
 
 def test_report_is_a_pdf_file_with_the_expected_pages(export):

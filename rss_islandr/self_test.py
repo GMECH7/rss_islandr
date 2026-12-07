@@ -24,6 +24,8 @@ REQUIRED_FILES: dict[str, Path] = {
     "logo": cfg.ISLANDR_LOGO,
     "icon": cfg.ICO_DIR,
     "risk image": cfg.STATIC_DIR / "csm.png",
+    "PDF font": cfg.FONTS_DIR / "LiberationSans-Regular.ttf",
+    "PDF bold font": cfg.FONTS_DIR / "LiberationSans-Bold.ttf",
 }
 
 

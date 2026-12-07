@@ -1,8 +1,10 @@
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import TableStyle
 from reportlab.platypus.doctemplate import SimpleDocTemplate
-from reportlab.platypus.tableofcontents import TableOfContents
+from reportlab.platypus.tableofcontents import TableOfContents, defaultTableStyle
 
 from rss_islandr.core.config_parser import font_size_pdf_2, font_size_pdf_3
+from rss_islandr.reporting.fonts import FONT_BOLD, FONT_REGULAR
 
 
 class CustomDocTemplate(SimpleDocTemplate):
@@ -13,11 +15,13 @@ class CustomDocTemplate(SimpleDocTemplate):
     def __init__(self, filename, **kwargs):
         super().__init__(filename, **kwargs)
         # create TOC object here so we can inject it in story
-        self.toc = TableOfContents()
+        self.toc = TableOfContents(
+            tableStyle=TableStyle([("FONTNAME", (0, 0), (-1, -1), FONT_REGULAR)], parent=defaultTableStyle)
+        )
         self.toc.levelStyles = [
             ParagraphStyle(
                 name="TOCHeading1",
-                fontName="Helvetica-Bold",
+                fontName=FONT_BOLD,
                 fontSize=font_size_pdf_2,
                 leftIndent=20,
                 firstLineIndent=-20,
@@ -25,7 +29,7 @@ class CustomDocTemplate(SimpleDocTemplate):
             ),
             ParagraphStyle(
                 name="TOCHeading2",
-                fontName="Helvetica",
+                fontName=FONT_REGULAR,
                 fontSize=font_size_pdf_3,
                 leftIndent=40,
                 firstLineIndent=-20,

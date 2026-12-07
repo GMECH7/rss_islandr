@@ -350,6 +350,8 @@ File > Export scenario saves all inputs, the calculated values and the polygons 
 
 File > Export PDF report creates a report with a title page and a linked table of contents. It contains tables with the site information and, for each scenario, the selected source, pathway and receptor options with the calculated risk in percent. Map images that the user selects (PNG or JPEG) and the table of the polygons (name, coordinates of the nodes, area) are appended.
 
+The title page shows the export date as DD-MM-YYYY, the same in every system language. The report embeds the font Liberation Sans (`rss_islandr/static/fonts/`, SIL Open Font License), so Greek text such as site or polygon names is printed correctly. The standard PDF font Helvetica has no Greek characters.
+
 ### 7.3 Excel report
 
 File > Export Excel report writes the same information to a new Excel file. The file is created from the template `rss_islandr/templates/report_template.xlsx` and saved where the user chooses. It has one sheet for each scenario, one sheet with the map images and one sheet with the polygon coordinates. Microsoft Excel is not required. Numbers and dates are stored as numbers and dates, so the formats of the template apply.

@@ -21,6 +21,7 @@ from rss_islandr.core.datatypes import UICalcVariable, UIInpVariable
 from rss_islandr.core.helpers import extract_dicts_from_string
 from rss_islandr.core.logger_config import logger_decorator
 from rss_islandr.reporting.custom_doc_template import CustomDocTemplate
+from rss_islandr.reporting.fonts import FONT_BOLD, FONT_REGULAR, register_report_fonts, use_report_fonts
 from rss_islandr.reporting.numbered_canvas import NumberedCanvas
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,7 @@ class PDFReport:
     }
 
     def __init__(self, filename: str):
+        register_report_fonts()
         self._pages_to_omit = 3  # cover + TOC will be omitted from page numbering
         self.filename = filename
         self.doc = CustomDocTemplate(
@@ -48,6 +50,7 @@ class PDFReport:
             rightMargin=0.5 * inch,
             topMargin=0.5 * inch,
             bottomMargin=0.5 * inch,
+            initialFontName=FONT_REGULAR,  # Default font of each page (Helvetica otherwise)
         )
 
         self.__init__create_custom_styles()
@@ -113,6 +116,7 @@ class PDFReport:
                 alignment=0,
             )
         )
+        use_report_fonts(self._styles)
 
     def __create_table(
         self, frame_tag: str, ui_inp_vars: list[UIInpVariable], ui_calc_vars: dict[str, UICalcVariable]
@@ -148,7 +152,8 @@ class PDFReport:
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(self.__table_header_color)),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 0), (-1, -1), FONT_REGULAR),
+                ("FONTNAME", (0, 0), (-1, 0), FONT_BOLD),
                 ("FONTSIZE", (0, 0), (-1, 0), 10),
                 ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
                 ("BACKGROUND", (0, 1), (-1, -1), colors.white),
@@ -176,7 +181,7 @@ class PDFReport:
     def __add__title_toc_to_story(self, report_title: str) -> None:
         """Add title and TOC to the story"""
         date_now = datetime.datetime.now()
-        date_str = date_now.strftime("%d %B %Y")
+        date_str = date_now.strftime("%d-%m-%Y")  # Numbers only, so it does not depend on the system language
         logo = Image(ISLANDR_LOGO)  # Adjust size as needed
         # Title page
         self.story.append(Paragraph(report_title, self._styles["ReportTitle"]))
@@ -272,7 +277,8 @@ class PDFReport:
                         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(self.__table_header_color)),
                         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTNAME", (0, 0), (-1, -1), FONT_REGULAR),
+                        ("FONTNAME", (0, 0), (-1, 0), FONT_BOLD),
                         ("FONTSIZE", (0, 0), (-1, 0), 9),
                         ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
                         ("BACKGROUND", (0, 1), (-1, -1), colors.white),

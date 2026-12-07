@@ -1,6 +1,8 @@
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 
+from rss_islandr.reporting.fonts import FONT_REGULAR
+
 
 class NumberedCanvas(canvas.Canvas):
     """
@@ -30,7 +32,7 @@ class NumberedCanvas(canvas.Canvas):
         # Skip first 3 pages (cover + TOC)
         if self._page_number > self._pages_to_omit:
             self.saveState()
-            self.setFont("Helvetica", 9)
+            self.setFont(FONT_REGULAR, 9)
             text = f"Page {self._page_number - self._pages_to_omit}"
             # Center the page number at bottom
             x = self._pagesize[0] / 2
